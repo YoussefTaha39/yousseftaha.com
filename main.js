@@ -26,7 +26,7 @@ const el = (tag, props = {}, ...kids) => {
 {
   const hero = $('.hero'), cv = $('#field'), ctx = cv.getContext('2d'), read = $('#read');
   const SIZES = [2, 14, 10, 1];
-  let layers, step, pts = [], W = 0, H = 0, cls = 1, budget = 0, acc = 0, visible = true, raf = 0, frame = 0, mouse = null, pattern = 0;
+  let layers, step, pts = [], W = 0, H = 0, cls = 1, budget = 0, visible = true, raf = 0, frame = 0, mouse = null, pattern = 0;
 
   const initNet = () => {
     step = 0;
@@ -55,11 +55,9 @@ const el = (tag, props = {}, ...kids) => {
   };
   const train = () => {
     for (const L of layers) L.g.fill(0);
-    let right = 0;
     for (const p of pts) {
       const z = forward(p.x, p.y), prob = 1 / (1 + Math.exp(-z));
-      if ((prob > .5) === (p.c === 1)) right++;
-      layers[2].d[0] = prob - p.c;
+      layers[2].d[0] = (prob - p.c) * (p.mine ? 5 : 1); // a visitor's point counts more
       for (let l = 2; l >= 0; l--) {
         const L = layers[l], a = l ? layers[l - 1].out : input;
         for (let i = 0, k = 0; i < L.n; i++) {
@@ -76,7 +74,6 @@ const el = (tag, props = {}, ...kids) => {
         }
       }
     }
-    acc = right / pts.length;
     step++;
     const c1 = 1 - .9 ** step, c2 = 1 - .999 ** step, N = pts.length;
     for (const L of layers) for (let i = 0; i < L.w.length; i++) {
@@ -88,11 +85,13 @@ const el = (tag, props = {}, ...kids) => {
   };
 
   // Colour bands from blue through white to orange, like contour lines on a map.
-  const BANDS = [[108, 193, 230], [146, 210, 238], [184, 227, 245], [219, 241, 250], [255, 255, 255], [255, 236, 217], [255, 217, 181], [255, 196, 142], [255, 175, 102]];
+  const BANDS = [[186, 227, 244], [201, 233, 247], [217, 240, 250], [235, 247, 253], [255, 255, 255], [255, 241, 226], [255, 228, 201], [255, 214, 174], [255, 199, 146]];
   const LUT = new Uint32Array(1024);
   for (let i = 0; i < 1024; i++) {
     const p = 1 / (1 + Math.exp(-(i - 512) / 200));
-    const [r, g, b] = BANDS[Math.min(8, Math.floor(p * 9))];
+    // Flat bands with a short blend at each edge, so the contours look smooth.
+    const q = Math.min(8.999, p * 9), k = q | 0, t = Math.max(0, (q - k - .82) / .18), next = BANDS[Math.min(8, k + 1)];
+    const [r, g, b] = BANDS[k].map((c, n) => Math.round(c + (next[n] - c) * t));
     LUT[i] = 255 << 24 | b << 16 | g << 8 | r;
   }
   const GX = 72, GY = 48, grid = new Float32Array((GX + 1) * (GY + 1));
@@ -119,12 +118,13 @@ const el = (tag, props = {}, ...kids) => {
     ctx.drawImage(off, 0, 0, cv.width, cv.height);
     const s = cv.width / W;
     for (const p of pts) {
+      if (!p.mine) continue;
       ctx.beginPath();
-      ctx.arc(p.u * cv.width, p.v * cv.height, (p.mine ? 9 : 6.5) * s, 0, 7);
+      ctx.arc(p.u * cv.width, p.v * cv.height, 9 * s, 0, 7);
       ctx.fillStyle = p.c ? '#f58220' : '#1f9fd0';
       ctx.fill();
       ctx.lineWidth = 2.5 * s;
-      ctx.strokeStyle = p.mine ? '#12285f' : '#fff';
+      ctx.strokeStyle = '#12285f';
       ctx.stroke();
     }
   };
@@ -132,7 +132,7 @@ const el = (tag, props = {}, ...kids) => {
     if (mouse) {
       const p = 1 / (1 + Math.exp(-forward(toX(mouse.u), toY(mouse.v))));
       read.textContent = `Under your cursor: ${p > .5 ? 'orange' : 'blue'}, ${Math.round(Math.max(p, 1 - p) * 100)}%`;
-    } else read.textContent = `Step ${step}, ${Math.round(acc * 100)}% of points correct`;
+    } else read.textContent = budget > 0 ? `Learning, step ${step}` : `Learned in ${step} steps`;
   };
   const loop = () => {
     raf = 0;
@@ -149,30 +149,20 @@ const el = (tag, props = {}, ...kids) => {
     else if (!raf) raf = requestAnimationFrame(loop);
   };
 
-  // Each pattern decides the true class of a point; starting points avoid the text and portrait.
+  // Each pattern decides the true class of a point. Orange stays on the portrait's side:
+  // right on wide screens, bottom on phones (a runs towards the portrait, b across).
   const PATTERNS = [
-    (u, v) => u > .56 + .13 * Math.sin(v * 6 + .6),
-    (u, v) => Math.hypot((u - .72) * 1.4, v - .45) < .42,
-    (u, v) => (u > .5) === (v > .42),
-    (u, v) => Math.sin(u * 9 + v * 2) > 0
+    (a, b) => a > .6 + .11 * Math.sin(b * 6 + .6),
+    (a, b) => Math.hypot((a - .82) * 1.3, b - .55) < .4,
+    (a, b) => a > .86 - .38 * b,
+    (a, b) => a > .66 + .1 * Math.cos(b * 9)
   ];
+  // The starting points train the network but are never drawn. Only a visitor's own points show.
   const seed = () => {
-    const box = hero.getBoundingClientRect(), labTop = $('.lab').getBoundingClientRect().top;
-    const pad = 14, avoid = $$('.hero-text > *').map(e => {
-      const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect();
-    });
-    const pr = $('.portrait').getBoundingClientRect();
-    avoid.push({ left: pr.left + pr.width * .2, right: pr.right - pr.width * .15, top: pr.top, bottom: pr.bottom });
-    avoid.push({ left: pr.left, right: pr.right, top: pr.top + pr.height * .35, bottom: pr.bottom });
-    const want = W < 700 ? 44 : 84;
     pts = [];
-    for (let t = 0; t < 4000 && pts.length < want; t++) {
-      const u = .015 + Math.random() * .97, v = .02 + Math.random() * .96;
-      const X = box.left + u * W, Y = box.top + v * H;
-      if (Y > labTop - 14) continue;
-      if (avoid.some(r => X > r.left - pad && X < r.right + pad && Y > r.top - pad && Y < r.bottom + pad)) continue;
-      if (pts.some(p => Math.hypot((p.u - u) * W, (p.v - v) * H) < 30)) continue;
-      pts.push({ u, v, x: toX(u), y: toY(v), c: +PATTERNS[pattern](u, v) });
+    for (let i = 0; i < 12; i++) for (let k = 0; k < 9; k++) {
+      const u = (i + Math.random()) / 12, v = (k + Math.random()) / 9;
+      pts.push({ u, v, x: toX(u), y: toY(v), c: +(W < 700 ? PATTERNS[pattern](v, u) : PATTERNS[pattern](u, v)) });
     }
   };
   const size = () => {
@@ -182,7 +172,7 @@ const el = (tag, props = {}, ...kids) => {
     W = w; H = h;
     const s = Math.min(devicePixelRatio || 1, 2);
     cv.width = W * s; cv.height = H * s;
-    off.width = Math.ceil(W / 2); off.height = Math.ceil(H / 2);
+    off.width = W; off.height = H;
     img = octx.createImageData(off.width, off.height);
     px = new Uint32Array(img.data.buffer);
     if (first || widthChanged) { const mine = pts.filter(p => p.mine); seed(); pts.push(...mine); run(700); }
