@@ -176,13 +176,15 @@ const el = (tag, props = {}, ...kids) => {
 const showProject = (() => {
   const tabs = $$('.tabs [role=tab]'), arts = $$('.stage article');
   const wide = matchMedia('(min-width: 861px)');
+  let first = true;
   const show = (id, focus) => {
     tabs.forEach(t => {
       const on = t.id === 't-' + id;
       t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
     });
-    arts.forEach(a => a.classList.toggle('on', a.id === 'p-' + id));
+    arts.forEach(a => { a.classList.toggle('on', a.id === 'p-' + id); a.classList.toggle('anim', !first && a.id === 'p-' + id); });
+    first = false;
   };
   const roles = () => arts.forEach(a => {
     if (wide.matches) { a.setAttribute('role', 'tabpanel'); a.setAttribute('aria-labelledby', 't-' + a.id.slice(2)); }
@@ -198,9 +200,18 @@ const showProject = (() => {
       show(tabs[(to + tabs.length) % tabs.length].id.slice(2), true);
     };
   });
-  show('vision');
+  show('startup');
   return show;
 })();
+
+/* ---------- Startup project: switch between app screens ---------- */
+{
+  const img = $('#startup-shot'), btns = $$('.shots button');
+  btns.forEach(b => b.onclick = () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b));
+    img.src = b.dataset.src; img.alt = b.dataset.alt;
+  });
+}
 
 /* ---------- Skills network ---------- */
 {
@@ -211,6 +222,7 @@ const showProject = (() => {
   ];
   // id, label, icon, skills used, link target
   const WORK = [
+    ['startup', 'Egyptian Startup Intelligence', 'i-startup', 'python ml nlp sql web'],
     ['vision', 'AI Vision & People Analytics', 'i-vision', 'python cv sql'],
     ['heart', 'Heart Disease Prediction', 'i-heart', 'python ml web'],
     ['diabetes', 'Diabetes Prediction', 'i-drop', 'python ml'],
@@ -266,7 +278,8 @@ const showProject = (() => {
       w.p.setAttribute('d', `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`);
     });
   };
-  new ResizeObserver(lay).observe(net);
+  const ro = new ResizeObserver(lay);
+  [net, ...$$('.col', net)].forEach(n => ro.observe(n));
 }
 
 /* ---------- Demo: SMOTE on sample data ---------- */

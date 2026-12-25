@@ -21,13 +21,14 @@
 <link rel="icon" sizes="any" href="4-favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="2-apple-touch-icon.png">
 <meta name="theme-color" content="#12285f">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
 <!-- Icon set. Each icon is drawn on a 24px grid with one orange dot, like the YT logo. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-startup" viewBox="0 0 24 24"><path d="M3 3.500V19a1.500 1.500 0 0 0 1.500 1.500H21M7 16l4-5 3.500 3 4-6"/><circle class="dot" cx="19" cy="6.300" r="2"/></symbol>
   <symbol id="i-vision" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7.5 17c.5-2.600 2.200-4 4.500-4s4 1.400 4.500 4"/><circle class="dot" cx="12" cy="8.800" r="2.300"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.500S3 15.500 3 9.200A4.700 4.700 0 0 1 12 7a4.700 4.700 0 0 1 9 2.200c0 6.300-9 11.300-9 11.300z"/><path d="M6.500 12H9l1.500-2.500 2.500 5 1.300-2.500h1"/><circle class="dot" cx="17" cy="12" r="1.500"/></symbol>
   <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.800C8.300 7.300 5.500 11 5.500 14.600a6.500 6.500 0 0 0 13 0c0-3.600-2.800-7.300-6.500-11.800z"/><path d="M8.800 15a3.300 3.300 0 0 0 3 3"/><circle class="dot" cx="13.800" cy="12.500" r="1.600"/></symbol>
@@ -98,6 +99,7 @@
   <h2>Projects</h2>
   <div class="bench">
     <div class="tabs" role="tablist" aria-label="Projects" aria-orientation="vertical">
+      <button role="tab" id="t-startup" aria-controls="p-startup"><svg><use href="#i-startup"/></svg><span>Egyptian Startup Intelligence</span></button>
       <button role="tab" id="t-vision" aria-controls="p-vision"><svg><use href="#i-vision"/></svg><span>AI Vision &amp; People Analytics</span></button>
       <button role="tab" id="t-heart" aria-controls="p-heart"><svg><use href="#i-heart"/></svg><span>Heart Disease Prediction</span></button>
       <button role="tab" id="t-diabetes" aria-controls="p-diabetes"><svg><use href="#i-drop"/></svg><span>Diabetes Prediction</span></button>
@@ -107,8 +109,25 @@
       <button role="tab" id="t-hall" aria-controls="p-hall"><svg><use href="#i-hall"/></svg><span>GU Hall Reservation</span></button>
     </div>
     <div class="stage">
+      <article id="p-startup">
+        <div class="view shot"><img id="startup-shot" src="0-startup-dashboard.jpg" width="1612" height="806" alt="FinVision dashboard for a sample company, showing cash, funding gap, distress risk and a monthly cash flow chart"></div>
+        <div class="shots" role="group" aria-label="Screens of the app">
+          <button type="button" aria-pressed="true" data-src="0-startup-dashboard.jpg" data-alt="FinVision dashboard for a sample company, showing cash, funding gap, distress risk and a monthly cash flow chart">Dashboard</button>
+          <button type="button" aria-pressed="false" data-src="0-startup-risk.jpg" data-alt="The financial ratios that raise or lower the distress risk score, ranked by SHAP value">Risk factors</button>
+          <button type="button" aria-pressed="false" data-src="0-startup-scenario.jpg" data-alt="Scenario room comparing the current cash plan with a plan that cuts marketing by 20 percent">Cash scenarios</button>
+        </div>
+        <h3><svg><use href="#i-startup"/></svg>Egyptian Startup Intelligence System</h3>
+        <p>A platform that helps founders in Egypt make better financial and strategic decisions and lower the risk of closing. It was my team's final project at DEPI, where I worked on machine learning and data analysis.</p>
+        <ul class="does">
+          <li><b>Predicts financial distress</b> with LightGBM, and uses SHAP to show which ratios drive the score.</li>
+          <li><b>Answers in Arabic and English</b> through FinChat, which routes each question to the right tool and cites Egyptian market sources using RAG and multilingual-e5-small embeddings.</li>
+          <li><b>Tests decisions before you make them</b> by standardizing Excel or CSV statements and simulating their effect on cash flow.</li>
+        </ul>
+        <ul class="tech"><li>Python</li><li>LightGBM</li><li>SHAP</li><li>RAG</li><li>LLMs</li><li>FastAPI</li><li>SQLite</li></ul>
+        <a class="btn" href="https://github.com/Abdelrhman-Ameen/egyptian-startup-intelligence-system">View code<span class="sr"> for Egyptian Startup Intelligence System</span></a>
+      </article>
       <article id="p-vision">
-        <div class="view shot"><img src="1-vision.jpg" width="800" height="400" alt="The app's live camera view, with a green box around a recognised person and a visitor registration form"></div>
+        <div class="view shot"><img src="1-vision.jpg" width="800" height="400" loading="lazy" alt="The app's live camera view, with a green box around a recognised person and a visitor registration form"></div>
         <h3><svg><use href="#i-vision"/></svg>AI Vision &amp; People Analytics</h3>
         <p>Desktop app that detects and tracks people from a webcam with YOLO11 and ByteTrack, recognizes registered visitors, and shows live occupancy stats with Excel and CSV export.</p>
         <ul class="tech"><li>Python</li><li>YOLO11</li><li>OpenCV</li><li>SQLite</li></ul>
@@ -176,7 +195,7 @@
     <div class="gantt" id="gantt">
       <div class="axis" aria-hidden="true"></div>
       <details class="work" data-s="2026-09" open><summary><span class="what"><b>AI &amp; Data Instructor</b><span>IHSS, Sep 2026 – Present</span></span><span class="track"><i></i></span></summary><p>Teaching artificial intelligence and data fundamentals to students.</p></details>
-      <details class="learn" data-s="2026-07" data-e="2026-12"><summary><span class="what"><b>Microsoft Machine Learning Engineer Trainee</b><span>Digital Egypt Pioneers Initiative (DEPI), Jul – Dec 2026</span></span><span class="track"><i></i></span></summary><p>Machine learning workflows, Azure AI tools, NLP, computer vision and MLOps on Microsoft's track.</p></details>
+      <details class="learn" data-s="2026-07" data-e="2026-12"><summary><span class="what"><b>Microsoft Machine Learning Engineer Trainee</b><span>Digital Egypt Pioneers Initiative (DEPI), Jul – Dec 2026</span></span><span class="track"><i></i></span></summary><p>Machine learning workflows, Azure AI tools, NLP, computer vision and MLOps on Microsoft's track. Final team project: the Egyptian Startup Intelligence System.</p></details>
       <details class="lead" data-s="2026-04" data-e="2026-09"><summary><span class="what"><b>Web Development Specialist</b><span>MENA Hackathons, Apr – Sep 2026</span></span><span class="track"><i></i></span></summary><p>Volunteer role with MENA Hackathons.</p></details>
       <details class="lead" data-s="2026-01" data-e="2026-10"><summary><span class="what"><b>Operational Specialist</b><span>Galala Rally Society, Jan – Oct 2026</span></span><span class="track"><i></i></span></summary><p>Volunteer role with the Galala Rally Society.</p></details>
       <details class="learn" data-s="2025-10" data-e="2025-12"><summary><span class="what"><b>Aspire Leaders Program</b><span>Harvard University, Oct – Dec 2025</span></span><span class="track"><i></i></span></summary><p>Leadership and business and social skills program founded at Harvard in 2017. Leadership and networking.</p></details>
@@ -219,6 +238,6 @@
 </section>
 </main>
 <footer>© 2026 Youssef Taha</footer>
-<script src="main.js?v=7"></script>
+<script src="main.js?v=8"></script>
 </body>
 </html>
