@@ -24,9 +24,9 @@ const el = (tag, props = {}, ...kids) => {
 
 /* ---------- Hero: a small neural network (2-14-10-1, tanh, Adam) trained live ---------- */
 {
-  const hero = $('.hero'), cv = $('#field'), ctx = cv.getContext('2d'), read = $('#read');
+  const hero = $('.hero'), cv = $('#field'), ctx = cv.getContext('2d');
   const SIZES = [2, 14, 10, 1];
-  let layers, step, pts = [], W = 0, H = 0, cls = 1, budget = 0, visible = true, raf = 0, frame = 0, mouse = null, pattern = 0;
+  let layers, step, pts = [], W = 0, H = 0, budget = 0, visible = true, raf = 0, frame = 0, pattern = 0;
 
   const initNet = () => {
     step = 0;
@@ -57,7 +57,7 @@ const el = (tag, props = {}, ...kids) => {
     for (const L of layers) L.g.fill(0);
     for (const p of pts) {
       const z = forward(p.x, p.y), prob = 1 / (1 + Math.exp(-z));
-      layers[2].d[0] = (prob - p.c) * (p.mine ? 5 : 1); // a visitor's point counts more
+      layers[2].d[0] = (prob - p.c);
       for (let l = 2; l >= 0; l--) {
         const L = layers[l], a = l ? layers[l - 1].out : input;
         for (let i = 0, k = 0; i < L.n; i++) {
@@ -116,23 +116,6 @@ const el = (tag, props = {}, ...kids) => {
     octx.putImageData(img, 0, 0);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(off, 0, 0, cv.width, cv.height);
-    const s = cv.width / W;
-    for (const p of pts) {
-      if (!p.mine) continue;
-      ctx.beginPath();
-      ctx.arc(p.u * cv.width, p.v * cv.height, 9 * s, 0, 7);
-      ctx.fillStyle = p.c ? '#f58220' : '#1f9fd0';
-      ctx.fill();
-      ctx.lineWidth = 2.5 * s;
-      ctx.strokeStyle = '#12285f';
-      ctx.stroke();
-    }
-  };
-  const say = () => {
-    if (mouse) {
-      const p = 1 / (1 + Math.exp(-forward(toX(mouse.u), toY(mouse.v))));
-      read.textContent = `Under your cursor: ${p > .5 ? 'orange' : 'blue'}, ${Math.round(Math.max(p, 1 - p) * 100)}%`;
-    } else read.textContent = budget > 0 ? `Learning, step ${step}` : `Learned in ${step} steps`;
   };
   const loop = () => {
     raf = 0;
@@ -140,12 +123,11 @@ const el = (tag, props = {}, ...kids) => {
     for (let i = 0; i < 3; i++) train();
     budget -= 3;
     if (frame++ % 2 === 0) draw();
-    if (frame % 8 === 0 || budget <= 0) say();
     raf = requestAnimationFrame(loop);
   };
   const run = n => {
     budget = Math.max(budget, n);
-    if (calm) { while (budget > 0) { train(); budget--; } draw(); say(); }
+    if (calm) { while (budget > 0) { train(); budget--; } draw(); }
     else if (!raf) raf = requestAnimationFrame(loop);
   };
 
@@ -157,7 +139,7 @@ const el = (tag, props = {}, ...kids) => {
     (a, b) => a > .86 - .38 * b,
     (a, b) => a > .66 + .1 * Math.cos(b * 9)
   ];
-  // The starting points train the network but are never drawn. Only a visitor's own points show.
+  // These points train the network and are never drawn.
   const seed = () => {
     pts = [];
     for (let i = 0; i < 12; i++) for (let k = 0; k < 9; k++) {
@@ -175,26 +157,15 @@ const el = (tag, props = {}, ...kids) => {
     off.width = W; off.height = H;
     img = octx.createImageData(off.width, off.height);
     px = new Uint32Array(img.data.buffer);
-    if (first || widthChanged) { const mine = pts.filter(p => p.mine); seed(); pts.push(...mine); run(700); }
+    if (first || widthChanged) { seed(); run(700); }
     draw();
   };
-  const at = e => { const r = hero.getBoundingClientRect(); return { u: (e.clientX - r.left) / W, v: (e.clientY - r.top) / H }; };
+  // Clicking the background gives the network a new shape to learn, so it flows from one to the next.
   hero.addEventListener('click', e => {
-    if (e.target.closest('a,button,.lab')) return;
-    const { u, v } = at(e);
-    pts.push({ u, v, x: toX(u), y: toY(v), c: cls, mine: true });
-    draw(); run(350);
+    if (e.target.closest('a') || String(getSelection())) return;
+    pattern = (pattern + 1) % PATTERNS.length;
+    seed(); run(500);
   });
-  hero.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    mouse = e.target.closest('a,button,.lab') ? null : at(e); say();
-  });
-  hero.addEventListener('pointerleave', () => { mouse = null; say(); });
-  $$('.pick button').forEach(b => b.onclick = () => {
-    cls = +b.dataset.cls;
-    $$('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  });
-  $('#newdata').onclick = () => { pattern = (pattern + 1) % PATTERNS.length; initNet(); seed(); budget = 0; run(900); };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && budget > 0) run(0); }).observe(hero);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && budget > 0) run(0); });
   initNet();
