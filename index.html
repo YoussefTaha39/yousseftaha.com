@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Youssef Taha | AI Engineer</title>
 <meta name="description" content="Youssef Taha, AI Engineer. Translating data into actionable insights and business success with Power BI, Azure and Python.">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Youssef Taha | AI Engineer">
 <meta property="og:description" content="Translating data into actionable insights and business success.">
 <meta property="og:image" content="https://yousseftaha.com/og.jpg">
@@ -21,7 +22,12 @@
 <link rel="icon" sizes="any" href="4-favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="2-apple-touch-icon.png">
 <meta name="theme-color" content="#12285f">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=9">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Youssef Taha","url":"https://yousseftaha.com/","image":"https://yousseftaha.com/og.jpg","jobTitle":"AI Engineer","affiliation":{"@type":"CollegeOrUniversity","name":"Galala University"},"knowsLanguage":["ar","en"],"knowsAbout":["Machine learning","Computer vision","Natural language processing","Data analysis"],"sameAs":["https://github.com/YoussefTaha39","https://www.linkedin.com/in/youssef3/"]}
+</script>
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -68,7 +74,7 @@
       <p class="tag">Translating data into actionable insights and business success.</p>
       <div class="btns"><a class="btn solid" href="#contact">Get in touch</a><a class="btn" href="6-cv.pdf?v=2" target="_blank" rel="noopener">Show CV</a><a class="btn" href="https://github.com/YoussefTaha39">GitHub</a></div>
     </div>
-    <img class="portrait" src="photo-cutout.webp" width="510" height="796" alt="Portrait of Youssef Taha in a grey suit and blue tie">
+    <img class="portrait" src="photo-cutout.webp" width="510" height="796" fetchpriority="high" alt="Portrait of Youssef Taha in a grey suit and blue tie">
   </div>
 </section>
 
@@ -76,7 +82,7 @@
   <h2>About</h2>
   <div>
     <p class="lead">I am an AI engineer and a third-year Artificial Intelligence student at Galala University. I build machine learning models and turn raw data into dashboards and decisions people can act on.</p>
-    <p>I also teach AI and data, which keeps my own fundamentals sharp. Right now I am learning PyTorch, LLMs and MLOps.</p>
+    <p>I also teach AI and data, which keeps my own fundamentals sharp. Right now I am learning PyTorch, LLMs and MLOps. I am based in Cairo and work in Arabic and English.</p>
   </div>
 </section>
 
@@ -89,16 +95,22 @@
       <ul class="col" id="net-l"></ul>
       <ul class="col right" id="net-r"></ul>
     </div>
-    <p class="sr" id="net-say" aria-live="polite"></p>
+    <p class="say" id="net-say" aria-live="polite"></p>
     <noscript><p>Python, machine learning, computer vision, NLP and LLMs, SQL, web apps, Microsoft Azure, AWS.</p></noscript>
-    <p class="also">I also work in Power BI: data modeling, dashboards and storytelling with data.</p>
+    <h3>Tools I work with</h3>
+    <dl class="kit">
+      <div><dt>Machine learning</dt><dd>scikit-learn, LightGBM, SHAP, imbalanced-learn, pandas, NumPy, MLflow</dd></div>
+      <div><dt>Vision and language</dt><dd>YOLO11, OpenCV, Hugging Face, RAG, Gemini API</dd></div>
+      <div><dt>Data and BI</dt><dd>Power BI, PostgreSQL, MySQL, SQLite, Matplotlib, Seaborn</dd></div>
+      <div><dt>Web and code</dt><dd>Python, C++, JavaScript, FastAPI, Flask, Express, React, Git</dd></div>
+    </dl>
   </div>
 </section>
 
 <section id="projects" class="wrap projects">
   <h2>Projects</h2>
   <div class="bench">
-    <div class="tabs" role="tablist" aria-label="Projects" aria-orientation="vertical">
+    <div class="tabs" role="tablist" aria-label="Projects">
       <button role="tab" id="t-startup" aria-controls="p-startup"><svg><use href="#i-startup"/></svg><span>Egyptian Startup Intelligence</span></button>
       <button role="tab" id="t-vision" aria-controls="p-vision"><svg><use href="#i-vision"/></svg><span>AI Vision &amp; People Analytics</span></button>
       <button role="tab" id="t-heart" aria-controls="p-heart"><svg><use href="#i-heart"/></svg><span>Heart Disease Prediction</span></button>
@@ -110,11 +122,12 @@
     </div>
     <div class="stage">
       <article id="p-startup">
-        <div class="view shot"><img id="startup-shot" src="0-startup-dashboard.jpg" width="1612" height="806" alt="FinVision dashboard for a sample company, showing cash, funding gap, distress risk and a monthly cash flow chart"></div>
+        <div class="view shot"><img id="startup-shot" src="0-startup-dashboard.jpg" loading="lazy" width="1612" height="806" alt="FinVision dashboard for a sample company, showing cash, funding gap, distress risk and a monthly cash flow chart"></div>
         <div class="shots" role="group" aria-label="Screens of the app">
           <button type="button" aria-pressed="true" data-src="0-startup-dashboard.jpg" data-alt="FinVision dashboard for a sample company, showing cash, funding gap, distress risk and a monthly cash flow chart">Dashboard</button>
           <button type="button" aria-pressed="false" data-src="0-startup-risk.jpg" data-alt="The financial ratios that raise or lower the distress risk score, ranked by SHAP value">Risk factors</button>
           <button type="button" aria-pressed="false" data-src="0-startup-scenario.jpg" data-alt="Scenario room comparing the current cash plan with a plan that cuts marketing by 20 percent">Cash scenarios</button>
+          <button type="button" class="zoom" aria-haspopup="dialog">Enlarge</button>
         </div>
         <h3><svg><use href="#i-startup"/></svg>Egyptian Startup Intelligence System</h3>
         <p>A platform that helps founders in Egypt make better financial and strategic decisions and lower the risk of closing. It was my team's final project at DEPI, where I worked on machine learning and data analysis.</p>
@@ -224,6 +237,13 @@
 </section>
 
 <section id="contact" class="contact">
+  <!-- The same decision-boundary contours as the hero. -->
+  <svg class="bands" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#f79240" d="M640 0C740 90 700 150 600 220S500 340 610 400H1000V0z"/>
+    <path fill="#f9a45e" d="M720 0C810 100 770 165 680 230S590 340 690 400H1000V0z"/>
+    <path fill="#fbb67d" d="M790 0C875 105 835 175 755 240S675 340 765 400H1000V0z"/>
+    <path fill="#ffc792" d="M855 0C935 110 895 185 825 250S755 345 835 400H1000V0z"/>
+  </svg>
   <div class="wrap">
     <h2>Let's work together</h2>
     <p class="intro">Open to AI, data and BI opportunities.</p>
@@ -237,7 +257,8 @@
   </div>
 </section>
 </main>
+<dialog id="zoom" aria-label="Enlarged screenshot"><form method="dialog"><button>Close</button></form><div tabindex="0" role="group" aria-label="Screenshot, scroll to see all of it"><img alt=""></div></dialog>
 <footer>© 2026 Youssef Taha</footer>
-<script src="main.js?v=8"></script>
+<script src="main.js?v=9"></script>
 </body>
 </html>
