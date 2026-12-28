@@ -57,33 +57,6 @@ i.b{background:var(--blue)}i.o{background:var(--orange)}i.n{background:var(--nav
 .lead{font:500 clamp(1.4rem,2.5vw,2rem)/1.32 var(--display);color:var(--navy);margin-bottom:20px;text-wrap:pretty}
 .about p:last-child{max-width:60ch;color:var(--soft);font-size:1.15rem}
 
-/* digit reader */
-.lab{background:var(--sky);padding-block:clamp(64px,8vw,110px)}
-.reader{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr) minmax(190px,250px);margin-top:40px;align-items:stretch}
-#pad{display:block;width:100%;aspect-ratio:1;background:#fff;border:3px solid var(--navy);border-radius:20px;cursor:crosshair;touch-action:none}
-.padbox .btns{margin-top:16px}
-.btn:disabled{opacity:.5;cursor:default}
-.padbox .btn:not(.solid){background:none}.padbox .btn:not(.solid):enabled:hover{background:var(--navy)}
-.brain{position:relative;margin-left:28px}
-#brain{position:absolute;inset:0;width:100%;height:100%}
-#odds{display:flex;flex-direction:column;justify-content:space-between;list-style:none;padding:0}
-#odds li{display:grid;grid-template-columns:26px 1fr 3.2em;align-items:center;gap:8px;min-height:32px;padding-left:8px;color:var(--soft)}
-#odds b{font:700 1.3rem/1 var(--display)}
-#odds div{height:12px;border-radius:4px;background:#fff}
-#odds i{display:block;width:0;height:100%;border-radius:4px;background:var(--navy);transition:width .2s}
-#odds span{font-size:.95rem;font-variant-numeric:tabular-nums}
-#odds .best{color:var(--navy);font-weight:700}
-#odds .best b{font-size:1.9rem}
-#odds .best i{background:var(--orange);box-shadow:inset 0 0 0 1.5px var(--navy)}
-.verdict{margin-top:26px;min-height:2.6em;font:600 clamp(1.3rem,2.2vw,1.7rem)/1.3 var(--display);color:var(--navy)}
-.key{display:flex;margin-top:10px;flex-wrap:wrap;gap:6px 24px}
-.key span{display:flex;align-items:center;gap:9px}
-.key i{width:22px;height:4px;border-radius:2px}
-.built{margin-top:26px;border-top:1px solid #9cc7dc}
-.built summary{padding:16px 0;font:600 1.2rem/1.2 var(--display);color:var(--navy);cursor:pointer}
-.built dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px 32px;margin-bottom:20px}
-.built dt{font-weight:700;color:var(--navy)}
-
 /* skills network */
 .skills{background:var(--navy);color:#fff;padding-block:clamp(64px,8vw,110px)}
 .skills h2{color:#fff}
@@ -272,10 +245,6 @@ footer{background:var(--navy);color:#fff;text-align:center;padding:26px}
   .flow li{padding:0 0 14px 22px;border:0;border-left:3px solid var(--navy);margin-left:5px}
   .flow li::before{left:-8px;top:5px}
   .flow li:last-child{border-color:transparent;padding-bottom:0}
-  .reader{grid-template-columns:minmax(0,1.1fr) minmax(130px,1fr);row-gap:24px}
-  .padbox{grid-column:1/-1}
-  .brain{margin:0}
-  #odds li{grid-template-columns:20px 1fr 2.9em;gap:6px;min-height:30px;padding-left:4px}
   .demo{aspect-ratio:auto}
   .demo-bar{flex-wrap:wrap}
   #market ul{grid-template-columns:1fr}

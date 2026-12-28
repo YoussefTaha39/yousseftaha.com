@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#12285f">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Youssef Taha","url":"https://yousseftaha.com/","image":"https://yousseftaha.com/og.jpg","jobTitle":"AI Engineer","affiliation":{"@type":"CollegeOrUniversity","name":"Galala University"},"knowsLanguage":["ar","en"],"knowsAbout":["Machine learning","Computer vision","Natural language processing","Data analysis"],"sameAs":["https://github.com/YoussefTaha39","https://www.linkedin.com/in/youssef3/"]}
 </script>
@@ -60,7 +60,7 @@
   <a class="brand" href="#top"><img src="favicon.svg" alt="" width="34" height="34">Youssef Taha</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu">
-    <a href="#about">About</a><a href="#demo">Demo</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#certs">Certifications</a><a href="6-cv.pdf?v=2" target="_blank" rel="noopener">CV</a><a href="#contact" class="cta">Contact</a>
+    <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#certs">Certifications</a><a href="6-cv.pdf?v=2" target="_blank" rel="noopener">CV</a><a href="#contact" class="cta">Contact</a>
   </nav>
 </header>
 
@@ -83,35 +83,6 @@
   <div>
     <p class="lead">I am an AI engineer and a third-year Artificial Intelligence student at Galala University. I build machine learning models and turn raw data into dashboards and decisions people can act on.</p>
     <p>I also teach AI and data, which keeps my own fundamentals sharp. Right now I am learning PyTorch, LLMs and MLOps. I am based in Cairo and work in Arabic and English.</p>
-  </div>
-</section>
-
-<section id="demo" class="lab">
-  <div class="wrap">
-    <h2>Draw a digit and watch a network read it</h2>
-    <p class="intro">This is a real neural network, trained in Python and running in your browser. Nothing you draw leaves this page.</p>
-    <div class="reader" id="reader">
-      <div class="padbox">
-        <canvas id="pad" role="img" aria-label="Drawing area. Draw a digit with a mouse, pen or finger, or use the example button."></canvas>
-        <div class="btns"><button type="button" class="btn solid" id="pad-example" disabled>Show an example</button><button type="button" class="btn" id="pad-clear" disabled>Clear</button></div>
-      </div>
-      <div class="brain"><canvas id="brain" aria-hidden="true"></canvas></div>
-      <ol id="odds" aria-label="How likely the network thinks each digit is"></ol>
-    </div>
-    <p class="verdict" id="read-say" aria-live="polite"></p>
-    <noscript><p>The demo needs JavaScript.</p></noscript>
-    <p class="key"><span><i class="o"></i>Pushes towards an answer</span><span><i class="b"></i>Pushes against it</span></p>
-    <details class="built">
-      <summary>How it was built</summary>
-      <dl>
-        <div><dt>Data</dt><dd>1,797 handwritten digits from the UCI set in scikit-learn. 80% to train, 20% held out.</dd></div>
-        <div><dt>Training</dt><dd>Training images were shifted, scaled and slanted, so it copes with handwriting it has not seen.</dd></div>
-        <div><dt>Network</dt><dd>64 pixels, 32 hidden units, 10 outputs. 2,410 parameters in all.</dd></div>
-        <div><dt>Held-out accuracy</dt><dd id="read-score">98.1% (353 of 360)</dd></div>
-        <div><dt>Limits</dt><dd>It only knows digits. Draw a letter and it will still answer with a number.</dd></div>
-      </dl>
-      <a href="https://github.com/YoussefTaha39/yousseftaha.com/blob/main/model/train.py">Read the training script</a>
-    </details>
   </div>
 </section>
 
@@ -297,6 +268,5 @@
 <dialog id="zoom" aria-label="Enlarged screenshot"><form method="dialog"><button>Close</button></form><div tabindex="0" role="group" aria-label="Screenshot, scroll to see all of it"><img alt=""></div></dialog>
 <footer>© 2026 Youssef Taha</footer>
 <script src="main.js?v=10"></script>
-<script src="lab.js?v=1"></script>
 </body>
 </html>
