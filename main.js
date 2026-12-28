@@ -17,7 +17,11 @@ const el = (tag, props = {}, ...kids) => {
   addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
   const links = $$('#menu a[href^="#"]');
   const seen = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id));
+    if (e.isIntersecting) links.forEach(a => {
+      const on = a.hash === '#' + e.target.id;
+      a.classList.toggle('on', on);
+      on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+    });
   }), { rootMargin: '-45% 0px -50% 0px' });
   $$('main section').forEach(s => seen.observe(s));
 }
@@ -172,45 +176,77 @@ const el = (tag, props = {}, ...kids) => {
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => new ResizeObserver(size).observe(hero));
 }
 
-/* ---------- Projects: list and stage ---------- */
-const showProject = (() => {
-  const tabs = $$('.tabs [role=tab]'), arts = $$('.stage article');
+/* ---------- Projects: list and stage. Each project has its own link, such as #p-heart ---------- */
+{
+  const strip = $('.tabs'), tabs = $$('[role=tab]', strip), arts = $$('.stage article');
   const wide = matchMedia('(min-width: 861px)');
-  let first = true;
+  let current;
   const show = (id, focus) => {
+    if (id === current) return;
     tabs.forEach(t => {
       const on = t.id === 't-' + id;
       t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
+      if (!on) return;
+      if (focus) t.focus({ preventScroll: true });
+      // On phones the list is a sideways strip, so keep the chosen tab in view.
+      strip.scrollTo({ left: t.offsetLeft - strip.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' });
     });
-    arts.forEach(a => { a.classList.toggle('on', a.id === 'p-' + id); a.classList.toggle('anim', !first && a.id === 'p-' + id); });
-    first = false;
+    arts.forEach(a => {
+      const on = a.id === 'p-' + id;
+      a.classList.toggle('on', on); a.classList.toggle('anim', on && !!current);
+    });
+    current = id;
   };
-  const roles = () => arts.forEach(a => {
-    if (wide.matches) { a.setAttribute('role', 'tabpanel'); a.setAttribute('aria-labelledby', 't-' + a.id.slice(2)); }
-    else { a.removeAttribute('role'); a.removeAttribute('aria-labelledby'); }
-  });
-  roles(); wide.addEventListener('change', roles);
+  const pick = (id, focus) => { show(id, focus); history.replaceState(null, '', '#p-' + id); };
+  const fromHash = hash => arts.find(a => '#' + a.id === hash);
+
+  arts.forEach(a => { a.setAttribute('role', 'tabpanel'); a.setAttribute('aria-labelledby', 't-' + a.id.slice(2)); });
+  const turn = () => strip.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+  turn(); wide.addEventListener('change', turn);
   tabs.forEach((t, i) => {
-    t.onclick = () => show(t.id.slice(2));
+    t.onclick = () => pick(t.id.slice(2));
     t.onkeydown = e => {
-      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      const [next, prev] = wide.matches ? ['ArrowDown', 'ArrowUp'] : ['ArrowRight', 'ArrowLeft'];
+      const to = { [next]: i + 1, [prev]: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
-      show(tabs[(to + tabs.length) % tabs.length].id.slice(2), true);
+      pick(tabs[(to + tabs.length) % tabs.length].id.slice(2), true);
     };
   });
+  // Reveal the project before the browser scrolls to it.
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#p-"]'), art = a && fromHash(a.hash);
+    if (art) show(art.id.slice(2));
+  });
+  const follow = () => {
+    const art = fromHash(location.hash);
+    if (art) { show(art.id.slice(2)); art.scrollIntoView(); }
+  };
+  addEventListener('hashchange', follow);
   show('startup');
-  return show;
-})();
+  // Opened from a project link: go there, and settle once more after loading unless the reader has moved.
+  // On a reload or a return visit the browser restores the scroll position itself.
+  if (fromHash(location.hash)) {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type !== 'navigate') show(location.hash.slice(3));
+    else {
+      follow();
+      const stay = new AbortController();
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => stay.abort(), { once: true, passive: true }));
+      addEventListener('load', follow, { once: true, signal: stay.signal });
+    }
+  }
+}
 
-/* ---------- Startup project: switch between app screens ---------- */
+/* ---------- Startup project: switch between app screens, and enlarge them ---------- */
 {
-  const img = $('#startup-shot'), btns = $$('.shots button');
+  const img = $('#startup-shot'), btns = $$('.shots [data-src]'), box = $('#zoom'), big = $('img', box);
   btns.forEach(b => b.onclick = () => {
     btns.forEach(x => x.setAttribute('aria-pressed', x === b));
     img.src = b.dataset.src; img.alt = b.dataset.alt;
   });
+  $('.zoom').onclick = img.onclick = () => { big.src = img.src; big.alt = img.alt; box.showModal(); };
+  box.onclick = e => { if (e.target === box) box.close(); };
 }
 
 /* ---------- Skills network ---------- */
@@ -220,7 +256,7 @@ const showProject = (() => {
     ['nlp', 'NLP and LLMs', 'i-chat'], ['sql', 'SQL databases', 'i-db'], ['web', 'Web apps', 'i-web'],
     ['azure', 'Microsoft Azure', 'i-cloud'], ['aws', 'AWS', 'i-server']
   ];
-  // id, label, icon, skills used, link target
+  // id, label, icon, skills used, and a link target when it is not a project
   const WORK = [
     ['startup', 'Egyptian Startup Intelligence', 'i-startup', 'python ml nlp sql web'],
     ['vision', 'AI Vision & People Analytics', 'i-vision', 'python cv sql'],
@@ -230,9 +266,9 @@ const showProject = (() => {
     ['farm', 'Local Farmers Market', 'i-basket', 'python sql web'],
     ['food', 'Restaurant Ordering', 'i-dish', 'python sql'],
     ['hall', 'GU Hall Reservation', 'i-hall', 'sql web'],
-    ['depi', 'Microsoft ML training, DEPI', 'i-award', 'python ml cv nlp azure'],
-    ['nti', 'ML internship, NTI', 'i-award', 'python ml'],
-    ['aws-de', 'AWS Data Engineering', 'i-award', 'aws']
+    ['depi', 'Microsoft ML training at DEPI', 'i-award', 'python ml cv nlp azure', '#experience'],
+    ['nti', 'ML internship at NTI', 'i-award', 'python ml', '#experience'],
+    ['aws-de', 'AWS Data Engineering', 'i-award', 'aws', '#certs']
   ];
   const net = $('#net'), svg = $('#wires'), NS = 'http://www.w3.org/2000/svg', wires = [], nodes = {};
   let held = null;
@@ -240,7 +276,7 @@ const showProject = (() => {
     const b = el('button', { type: 'button', innerHTML: `<svg aria-hidden="true"><use href="#${icon}"/></svg>` }, el('span', { textContent: label }));
     b.setAttribute('aria-pressed', false);
     nodes[side + id] = b;
-    b.onclick = () => { held = held === side + id ? null : side + id; light(held); announce(); };
+    b.onclick = () => hold(held === side + id ? null : side + id);
     b.onpointerenter = e => { if (e.pointerType === 'mouse') light(side + id); };
     b.onpointerleave = e => { if (e.pointerType === 'mouse') light(held); };
     $(side === 'L' ? '#net-l' : '#net-r').append(el('li', {}, b));
@@ -267,9 +303,23 @@ const showProject = (() => {
       nodes[k].setAttribute('aria-pressed', k === held);
     }
   };
-  const announce = () => {
-    $('#net-say').textContent = held ? nodes[held].textContent + ': ' + wires.filter(w => w.a === held || w.b === held).map(w => nodes[w.a === held ? w.b : w.a].textContent).join(', ') : '';
+  const say = $('#net-say');
+  const link = id => {
+    const w = WORK.find(w => w[0] === id);
+    return el('a', { href: w[4] || '#p-' + id, textContent: w[1] });
   };
+  const list = items => items.flatMap((x, i) => i ? [i === items.length - 1 ? ' and ' : ', ', x] : [x]);
+  // Pin one node: its wires stay lit and the sentence below spells the links out.
+  const hold = key => {
+    held = key; light(key); waiting.disconnect();
+    if (!key) return say.replaceChildren('Nothing picked. Choose a skill or a piece of work above.');
+    const id = key.slice(1), others = wires.filter(w => w.a === key || w.b === key).map(w => w.a === key ? w.b : w.a);
+    if (key[0] === 'L') say.replaceChildren(`${nodes[key].textContent}: used in `, ...list(others.map(k => link(k.slice(1)))), '.');
+    else say.replaceChildren(link(id), ' uses ', ...list(others.map(k => nodes[k].textContent.replace(/^(Machine|Computer|Web)/, s => s.toLowerCase()))), '.');
+  };
+  // Start with the lead project traced, once the map is on screen.
+  const waiting = new IntersectionObserver(([e]) => { if (e.isIntersecting) hold('Rstartup'); }, { threshold: .3 });
+  waiting.observe(net);
   const lay = () => {
     const o = net.getBoundingClientRect();
     wires.forEach(w => {
