@@ -224,7 +224,18 @@ const el = (tag, props = {}, ...kids) => {
   };
   addEventListener('hashchange', follow);
   show('startup');
-  if (fromHash(location.hash)) { follow(); addEventListener('load', follow); }
+  // Opened from a project link: go there, and settle once more after loading unless the reader has moved.
+  // On a reload or a return visit the browser restores the scroll position itself.
+  if (fromHash(location.hash)) {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type !== 'navigate') show(location.hash.slice(3));
+    else {
+      follow();
+      const stay = new AbortController();
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(t => addEventListener(t, () => stay.abort(), { once: true, passive: true }));
+      addEventListener('load', follow, { once: true, signal: stay.signal });
+    }
+  }
 }
 
 /* ---------- Startup project: switch between app screens, and enlarge them ---------- */
