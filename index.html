@@ -24,7 +24,7 @@
 <meta name="theme-color" content="#12285f">
 <link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Youssef Taha","url":"https://yousseftaha.com/","image":"https://yousseftaha.com/og.jpg","jobTitle":"AI Engineer","affiliation":{"@type":"CollegeOrUniversity","name":"Galala University"},"knowsLanguage":["ar","en"],"knowsAbout":["Machine learning","Computer vision","Natural language processing","Data analysis"],"sameAs":["https://github.com/YoussefTaha39","https://www.linkedin.com/in/youssef3/"]}
 </script>
@@ -60,7 +60,7 @@
   <a class="brand" href="#top"><img src="favicon.svg" alt="" width="34" height="34">Youssef Taha</a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   <nav id="menu">
-    <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#certs">Certifications</a><a href="6-cv.pdf?v=2" target="_blank" rel="noopener">CV</a><a href="#contact" class="cta">Contact</a>
+    <a href="#about">About</a><a href="#demo">Demo</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#certs">Certifications</a><a href="6-cv.pdf?v=2" target="_blank" rel="noopener">CV</a><a href="#contact" class="cta">Contact</a>
   </nav>
 </header>
 
@@ -83,6 +83,35 @@
   <div>
     <p class="lead">I am an AI engineer and a third-year Artificial Intelligence student at Galala University. I build machine learning models and turn raw data into dashboards and decisions people can act on.</p>
     <p>I also teach AI and data, which keeps my own fundamentals sharp. Right now I am learning PyTorch, LLMs and MLOps. I am based in Cairo and work in Arabic and English.</p>
+  </div>
+</section>
+
+<section id="demo" class="lab">
+  <div class="wrap">
+    <h2>Draw a digit and watch a network read it</h2>
+    <p class="intro">This is a real neural network, trained in Python and running in your browser. Nothing you draw leaves this page.</p>
+    <div class="reader" id="reader">
+      <div class="padbox">
+        <canvas id="pad" role="img" aria-label="Drawing area. Draw a digit with a mouse, pen or finger, or use the example button."></canvas>
+        <div class="btns"><button type="button" class="btn solid" id="pad-example" disabled>Show an example</button><button type="button" class="btn" id="pad-clear" disabled>Clear</button></div>
+      </div>
+      <div class="brain"><canvas id="brain" aria-hidden="true"></canvas></div>
+      <ol id="odds" aria-label="How likely the network thinks each digit is"></ol>
+    </div>
+    <p class="verdict" id="read-say" aria-live="polite"></p>
+    <noscript><p>The demo needs JavaScript.</p></noscript>
+    <p class="key"><span><i class="o"></i>Pushes towards an answer</span><span><i class="b"></i>Pushes against it</span></p>
+    <details class="built">
+      <summary>How it was built</summary>
+      <dl>
+        <div><dt>Data</dt><dd>1,797 handwritten digits from the UCI set in scikit-learn. 80% to train, 20% held out.</dd></div>
+        <div><dt>Training</dt><dd>Training images were shifted, scaled and slanted, so it copes with handwriting it has not seen.</dd></div>
+        <div><dt>Network</dt><dd>64 pixels, 32 hidden units, 10 outputs. 2,410 parameters in all.</dd></div>
+        <div><dt>Held-out accuracy</dt><dd id="read-score">98.1% (353 of 360)</dd></div>
+        <div><dt>Limits</dt><dd>It only knows digits. Draw a letter and it will still answer with a number.</dd></div>
+      </dl>
+      <a href="https://github.com/YoussefTaha39/yousseftaha.com/blob/main/model/train.py">Read the training script</a>
+    </details>
   </div>
 </section>
 
@@ -136,6 +165,8 @@
           <li><b>Answers in Arabic and English</b> through FinChat, which routes each question to the right tool and cites Egyptian market sources using RAG and multilingual-e5-small embeddings.</li>
           <li><b>Tests decisions before you make them</b> by standardizing Excel or CSV statements and simulating their effect on cash flow.</li>
         </ul>
+        <h4>How it works</h4>
+        <ol class="flow"><li><b>Upload</b><span>Excel or CSV statements</span></li><li><b>Standardize</b><span>One common format</span></li><li><b>Predict</b><span>LightGBM distress score</span></li><li><b>Explain</b><span>SHAP ranks the ratios</span></li><li><b>Decide</b><span>Scenarios and FinChat</span></li></ol>
         <ul class="tech"><li>Python</li><li>LightGBM</li><li>SHAP</li><li>RAG</li><li>LLMs</li><li>FastAPI</li><li>SQLite</li></ul>
         <a class="btn" href="https://github.com/YoussefTaha39/egyptian-startup-intelligence-system">View code<span class="sr"> for Egyptian Startup Intelligence System</span></a>
       </article>
@@ -143,6 +174,8 @@
         <div class="view shot"><img src="1-vision.jpg" width="800" height="400" loading="lazy" alt="The app's live camera view, with a green box around a recognised person and a visitor registration form"></div>
         <h3><svg><use href="#i-vision"/></svg>AI Vision &amp; People Analytics</h3>
         <p>Desktop app that detects and tracks people from a webcam with YOLO11 and ByteTrack, recognizes registered visitors, and shows live occupancy stats with Excel and CSV export.</p>
+        <h4>How it works</h4>
+        <ol class="flow"><li><b>Capture</b><span>Webcam frames</span></li><li><b>Detect</b><span>YOLO11 finds people</span></li><li><b>Track</b><span>ByteTrack follows each one</span></li><li><b>Recognize</b><span>Registered visitors</span></li><li><b>Report</b><span>Live stats, Excel and CSV</span></li></ol>
         <ul class="tech"><li>Python</li><li>YOLO11</li><li>OpenCV</li><li>SQLite</li></ul>
         <a class="btn" href="https://github.com/YoussefTaha39/ai_vision_people_analytics">View code<span class="sr"> for AI Vision and People Analytics</span></a>
       </article>
@@ -150,6 +183,8 @@
         <div class="view shot"><img src="2-heart.jpg" width="800" height="400" loading="lazy" alt="CardioCare web app home page with a Start Prediction button"></div>
         <h3><svg><use href="#i-heart"/></svg>Heart Disease Prediction System</h3>
         <p>Clinical ML system predicting heart disease risk. Benchmarks five models, tunes with GridSearchCV, evaluates with ROC-AUC, and serves real-time predictions through a Flask app.</p>
+        <h4>How it works</h4>
+        <ol class="flow"><li><b>Compare</b><span>Five models</span></li><li><b>Tune</b><span>GridSearchCV</span></li><li><b>Evaluate</b><span>ROC-AUC</span></li><li><b>Serve</b><span>Flask app</span></li></ol>
         <ul class="tech"><li>Python</li><li>Flask</li><li>scikit-learn</li></ul>
         <a class="btn" href="https://github.com/YoussefTaha39/Heart-Disease-Prediction-Model">View code<span class="sr"> for Heart Disease Prediction</span></a>
       </article>
@@ -160,6 +195,8 @@
         </div>
         <h3><svg><use href="#i-drop"/></svg>Diabetes Prediction System</h3>
         <p>Predicts diabetes risk from patient health data with 97% accuracy. Covers preprocessing, feature engineering, EDA and a comparison of several classifiers. Handles class imbalance with SMOTE, which you can try above on sample data.</p>
+        <h4>How it works</h4>
+        <ol class="flow"><li><b>Prepare</b><span>Clean the health data</span></li><li><b>Explore</b><span>EDA and new features</span></li><li><b>Balance</b><span>SMOTE</span></li><li><b>Compare</b><span>Several classifiers</span></li></ol>
         <ul class="tech"><li>Python</li><li>Random Forest</li><li>SMOTE</li></ul>
         <a class="btn" href="https://github.com/YoussefTaha39/diabetes-prediction">View code<span class="sr"> for Diabetes Prediction</span></a>
       </article>
@@ -259,6 +296,7 @@
 </main>
 <dialog id="zoom" aria-label="Enlarged screenshot"><form method="dialog"><button>Close</button></form><div tabindex="0" role="group" aria-label="Screenshot, scroll to see all of it"><img alt=""></div></dialog>
 <footer>© 2026 Youssef Taha</footer>
-<script src="main.js?v=9"></script>
+<script src="main.js?v=10"></script>
+<script src="lab.js?v=1"></script>
 </body>
 </html>
